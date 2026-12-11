@@ -52,14 +52,14 @@ hr { border-color:#1b3857; }
 
 st.markdown('''<div class="hero">
   <div class="hero-kicker">Team War Lords · Virtusa Jatayu Stage 2</div>
-  <h1>🛡️ Behavioral Fraud Intelligence <span style="color:#79c6ff">V3.1</span></h1>
+  <h1> Behavioral Fraud Intelligence <span style="color:#79c6ff">V3.1</span></h1>
   <p>Behaviour-led transaction monitoring, explainable risk scoring and analyst-centred investigation.</p>
   <div class="hero-meta"><span class="hero-pill">● Synthetic-data proof of concept</span><span class="hero-pill">Human review in the loop</span><span class="hero-pill">SQLite case records</span></div>
 </div>''', unsafe_allow_html=True)
 st.caption("Risk scores are investigation-priority indicators, not probabilities of fraud. All customer histories and watchlist indicators in this POC are synthetic.")
 
 with st.sidebar:
-    st.markdown('### 🧪 Transaction simulator')
+    st.markdown('###  Transaction simulator')
     st.caption('Create a synthetic transaction and inspect the evidence.')
     scenario=st.selectbox('Choose scenario',list(e.SCENARIOS))
     t=dict(e.SCENARIOS[scenario])
@@ -91,14 +91,14 @@ with tabs[0]:
     c1.metric('Transactions',len(rows)); c2.metric('High-risk cases',int(df.Level.isin(['High','Critical']).sum())); c3.metric('Pending review',int((df.Status=='Pending').sum())); c4.metric('Reviewed',int((df.Status!='Pending').sum()))
     left,right=st.columns([1.4,1])
     with left:
-        st.subheader('📊 Risk distribution'); counts=df.Level.value_counts().reindex(['Low','Medium','High','Critical'],fill_value=0).rename_axis('Risk level').reset_index(name='Cases')
+        st.subheader(' Risk distribution'); counts=df.Level.value_counts().reindex(['Low','Medium','High','Critical'],fill_value=0).rename_axis('Risk level').reset_index(name='Cases')
         st.plotly_chart(px.bar(counts,x='Risk level',y='Cases',color='Risk level',color_discrete_map={'Low':'#16a34a','Medium':'#d97706','High':'#dc2626'}),use_container_width=True)
     with right:
-        st.subheader('🗂️ Case status'); status=df.Status.value_counts().rename_axis('Status').reset_index(name='Cases')
+        st.subheader(' Case status'); status=df.Status.value_counts().rename_axis('Status').reset_index(name='Cases')
         st.plotly_chart(px.pie(status,names='Status',values='Cases',hole=.55),use_container_width=True)
-    st.subheader('🧾 Recent transactions'); st.dataframe(df.head(10),use_container_width=True,hide_index=True)
+    st.subheader(' Recent transactions'); st.dataframe(df.head(10),use_container_width=True,hide_index=True)
 with tabs[1]:
-    st.subheader('🔎 Transaction monitoring')
+    st.subheader(' Transaction monitoring')
     level=st.multiselect('Filter risk level',['Low','Medium','High','Critical'],default=['Low','Medium','High','Critical'])
     status_filter=st.multiselect('Filter status',sorted(df.Status.unique()),default=sorted(df.Status.unique()))
     st.dataframe(df[df.Level.isin(level)&df.Status.isin(status_filter)],use_container_width=True,hide_index=True)
@@ -110,14 +110,14 @@ with tabs[1]:
         st.metric('Risk score',f"{r['risk']:.1f}/100"); st.write('Risk level: **'+r['level']+'**')
         fig=go.Figure(go.Indicator(mode='gauge+number',value=r['risk'],gauge={'axis':{'range':[0,100]},'bar':{'color':'#dc2626' if r['risk']>=70 else '#d97706' if r['risk']>=35 else '#16a34a'},'steps':[{'range':[0,35],'color':'#dcfce7'},{'range':[35,70],'color':'#fef3c7'},{'range':[70,100],'color':'#fee2e2'}]})); fig.update_layout(height=260,margin=dict(t=25,b=5,l=15,r=15)); st.plotly_chart(fig,use_container_width=True)
     with b:
-        st.subheader('🧠 Explainable risk contributions')
+        st.subheader(' Explainable risk contributions')
         contrib=pd.DataFrame({'Signal':list(r['contributions']),'Weighted points':list(r['contributions'].values()),'Raw signal (0–100)':[r['signals'][k] for k in r['contributions']]})
         st.dataframe(contrib,use_container_width=True,hide_index=True)
         st.write(f"Base score: {r['base_risk']:.2f} · Rule minimum: {r['rule_floor']} · Final: {r['risk']:.2f}")
         for rule in r['rules']: st.warning(f"{rule['reason']} — minimum {rule['floor']}")
         st.caption('Final = maximum of base score and applicable rule minimum. Not a fraud probability.')
         st.json(t)
-    st.subheader('📈 Customer historical spending')
+    st.subheader(' Customer historical spending')
     hist=e.H[e.H.account==t['account']].reset_index(drop=True).copy(); hist['Transaction number']=hist.index+1
     chart=px.line(hist,x='Transaction number',y='amount',labels={'amount':'Amount (INR)'})
     chart.add_hline(y=r['baseline'],line_dash='dash',annotation_text='Historical median')
@@ -125,7 +125,7 @@ with tabs[1]:
     st.plotly_chart(chart,use_container_width=True)
 with tabs[2]:
     x=next(x for x in rows if x['id']==selected); t=json.loads(x['transaction_json']); r=json.loads(x['result_json']); report=json.loads(x['report_json'])
-    st.subheader('🕵️ Investigation workspace')
+    st.subheader(' Investigation workspace')
     st.info('This version uses a bounded, rule-driven tool planner. It is not yet an LLM-powered autonomous agent.')
     st.write('**Selected tools:** '+', '.join(report['tools']))
     for i,step in enumerate(report['steps'],1):
@@ -139,7 +139,7 @@ with tabs[2]:
     st.download_button('Download investigation JSON',json.dumps(payload,indent=2),file_name=f'investigation_{selected}.json',mime='application/json')
 with tabs[3]:
     x=next(x for x in rows if x['id']==selected); t=json.loads(x['transaction_json']); g=e.graph(t)
-    st.subheader('🕸️ Focused account relationship graph')
+    st.subheader(' Focused account relationship graph')
     st.caption('Showing entities connected to the selected account, device, IP and beneficiary. Shared entities are indicators, not proof of wrongdoing.')
     pos=nx.spring_layout(g,seed=42,k=0.9); edge_x=[]; edge_y=[]
     for u,v in g.edges: edge_x += [pos[u][0],pos[v][0],None]; edge_y += [pos[u][1],pos[v][1],None]
@@ -154,7 +154,7 @@ with tabs[3]:
     st.plotly_chart(fig,use_container_width=True)
     st.write('**Connected accounts:**',', '.join(json.loads(x['result_json'])['linked_accounts']) or 'No linked accounts identified')
 with tabs[4]:
-    st.subheader('⚡ Transaction velocity & pattern analysis')
+    st.subheader(' Transaction velocity & pattern analysis')
     st.caption('Use this when a customer makes several transfers in a short period. Different amounts and different beneficiaries are supported.')
     st.info('The transaction simulator frequency field is only a count. To detect patterns across different amounts, enter the individual transactions below.')
     default_rows=pd.DataFrame([
@@ -199,14 +199,14 @@ with tabs[4]:
       st.download_button('Download pattern analysis JSON',json.dumps(b,indent=2),file_name='transaction_pattern_analysis.json',mime='application/json')
 
 with tabs[5]:
-    st.subheader('🧪 Synthetic holdout evaluation')
+    st.subheader(' Synthetic holdout evaluation')
     ev=st.cache_data(e.evaluation)(); a,b,c,d=st.columns(4)
     a.metric('Precision',f"{ev['precision']:.3f}"); b.metric('Recall',f"{ev['recall']:.3f}"); c.metric('F1-score',f"{ev['f1']:.3f}"); d.metric('PR-AUC',f"{ev['average_precision']:.3f}")
     cm=pd.DataFrame(ev['confusion'],index=['Actual legitimate','Actual suspicious'],columns=['Predicted legitimate','Predicted suspicious'])
     st.subheader('Confusion matrix'); st.dataframe(cm,use_container_width=True)
     st.caption(f"{ev['n']} synthetic labelled examples. {ev['note']}")
 with tabs[6]:
-    st.subheader('📋 Case management and human review')
+    st.subheader(' Case management and human review')
     st.dataframe(df,use_container_width=True,hide_index=True)
     x=next(x for x in rows if x['id']==selected)
     with st.form('review_form'):
